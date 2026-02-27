@@ -1,0 +1,24 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+
+# 仮想環境
+.venv/
+
+# Django
+db.sqlite3
+*.log
+
+# 静的ファイル収集先（collectstaticの出力先）
+staticfiles/
+
+# 環境変数
+.env
+
+# VSCode
+.vscode/
+
+# Windows
+Thumbs.db
+Desktop.ini

@@ -1,0 +1,139 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}DATABASE — AUTO MILEAGE PREDICTOR{% endblock %}
+
+{% block main %}
+
+{# ══ ヒーローバナー（小さめ） ══ #}
+<div class="hero-70s" style="min-height: 160px;">
+  <img src="{% static 'images/dashboard.jpg' %}" alt="Vintage dashboard">
+  <div class="hero-content-70s">
+    <p class="hero-eyebrow">
+      <i class="bi bi-archive me-1"></i>PREDICTION RECORDS
+    </p>
+    <h1 class="hero-title-70s" style="font-size: clamp(2rem, 5vw, 3.5rem);">
+      MPG DATABASE
+    </h1>
+  </div>
+  <div class="hero-stripe"></div>
+</div>
+
+<div class="container py-4">
+
+  {# ══ ヘッダー ══ #}
+  <div class="d-flex justify-content-between align-items-center mb-3 fade-up">
+    <span style="font-family:'Oswald',sans-serif;font-size:0.7rem;letter-spacing:0.2em;text-transform:uppercase;color:var(--cream-muted);">
+      <i class="bi bi-database me-1"></i>STORED RECORDS
+    </span>
+    <span style="
+      font-family:'Anton',sans-serif;
+      font-size:1rem;
+      letter-spacing:0.08em;
+      color:var(--orange-bright);
+      background:var(--orange-glow);
+      border:1px solid var(--orange-border);
+      padding:0.2rem 0.8rem;
+    ">
+      {{ dataset|length }} RECORDS
+    </span>
+  </div>
+
+  {# ══ テーブル ══ #}
+  {% if dataset %}
+    <div class="panel-card fade-up">
+      <div class="table-wrapper">
+        <div class="table-responsive">
+          <table class="table-70s">
+            <thead>
+              <tr class="text-center">
+                <th>#</th>
+                <th>DATE / TIME</th>
+                <th>DISPL<br><span style="font-size:0.65rem;color:var(--cream-muted);font-family:'Courier Prime',monospace;">(cu.in)</span></th>
+                <th>HP<br><span style="font-size:0.65rem;color:var(--cream-muted);font-family:'Courier Prime',monospace;">(hp)</span></th>
+                <th>WEIGHT<br><span style="font-size:0.65rem;color:var(--cream-muted);font-family:'Courier Prime',monospace;">(lbs)</span></th>
+                <th>ACCEL<br><span style="font-size:0.65rem;color:var(--cream-muted);font-family:'Courier Prime',monospace;">(sec)</span></th>
+                <th>YEAR</th>
+                <th>CYL</th>
+                <th>ORIGIN</th>
+                <th>MPG</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for data in dataset %}
+                <tr class="text-center">
+                  <td style="color:var(--cream-muted);">{{ data.id }}</td>
+                  <td style="color:var(--cream-muted);font-size:0.75rem;white-space:nowrap;">
+                    {{ data.created_at|date:"Y/m/d H:i" }}
+                  </td>
+                  <td>{{ data.displacement }}</td>
+                  <td>{{ data.horsepower }}</td>
+                  <td>{{ data.weight }}</td>
+                  <td>{{ data.acceleration }}</td>
+                  <td>
+                    <span style="font-family:'Oswald',sans-serif;color:var(--gold-light);">
+                      '{{ data.model_year }}
+                    </span>
+                  </td>
+                  <td>
+                    <span style="font-family:'Oswald',sans-serif;">
+                      {{ data.cylinders }}
+                      <span style="font-size:0.65rem;color:var(--cream-muted);">CYL</span>
+                    </span>
+                  </td>
+                  <td>
+                    {% if data.origin == 1 %}
+                      <span class="badge-70s badge-usa">USA</span>
+                    {% elif data.origin == 2 %}
+                      <span class="badge-70s badge-europe">EUR</span>
+                    {% else %}
+                      <span class="badge-70s badge-japan">JPN</span>
+                    {% endif %}
+                  </td>
+                  <td>
+                    <span style="
+                      font-family:'Anton',sans-serif;
+                      font-size:1.3rem;
+                      letter-spacing:0.05em;
+                      color:var(--orange-bright);
+                    ">{{ data.mileage_of_cars }}</span>
+                    <span style="font-size:0.65rem;color:var(--cream-muted);"> mpg</span>
+                  </td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+  {% else %}
+    {# ══ データなし ══ #}
+    <div class="panel-card text-center py-5 fade-up">
+      <i class="bi bi-inbox" style="font-size:3rem;color:var(--text-dim);"></i>
+      <p style="
+        font-family:'Oswald',sans-serif;
+        font-size:0.8rem;
+        letter-spacing:0.2em;
+        color:var(--cream-muted);
+        margin-top:1rem;
+        margin-bottom:1.5rem;
+      ">NO RECORDS ON FILE</p>
+      <a href="{% url 'predict:home' %}" style="
+        font-family:'Oswald',sans-serif;
+        font-size:0.78rem;
+        letter-spacing:0.15em;
+        color:var(--orange-bright);
+        text-decoration:none;
+        border:1px solid var(--orange-border);
+        padding:0.4rem 1.2rem;
+        text-transform:uppercase;
+        transition:background 0.2s;
+      ">
+        <i class="bi bi-arrow-left me-1"></i>RUN FIRST PREDICTION
+      </a>
+    </div>
+  {% endif %}
+
+</div>
+{% endblock %}

@@ -1,0 +1,179 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}PREDICT — AUTO MILEAGE PREDICTOR{% endblock %}
+
+{% block main %}
+
+{# ══ ヒーローバナー ══ #}
+<div class="hero-70s">
+  <img src="{% static 'images/speedometer.jpg' %}" alt="Vintage car">
+  <div class="hero-content-70s">
+    <p class="hero-eyebrow">
+      <i class="bi bi-fuel-pump me-1"></i>
+      MODEL YEAR 1970 — 1982
+    </p>
+    <h1 class="hero-title-70s">
+      FUEL<br>EFFICIENCY<br>PREDICTOR
+    </h1>
+    <p class="hero-sub-70s">
+      ENTER YOUR CAR'S SPECS. GET THE MPG ESTIMATE.
+    </p>
+  </div>
+  <div class="hero-stripe"></div>
+</div>
+
+<div class="container py-4">
+
+  {# ══ 結果アラート ══ #}
+  {% if result %}
+    <div class="alert-70s {{ result_type }} mb-4 d-flex align-items-center justify-content-between fade-up">
+      <div>
+        {% if result_type == 'danger' %}
+          <i class="bi bi-exclamation-triangle me-2"></i>
+        {% elif result_type == 'success' %}
+          <i class="bi bi-check2-circle me-2"></i>
+        {% else %}
+          <i class="bi bi-info-circle me-2"></i>
+        {% endif %}
+        <strong>{{ result }}</strong>
+      </div>
+    </div>
+  {% endif %}
+
+  {# ══ 入力フォーム ══ #}
+  <div class="panel-card fade-up">
+    <div class="panel-header">
+      <i class="bi bi-sliders"></i>
+      VEHICLE SPECIFICATIONS — INPUT PANEL
+    </div>
+
+    <div class="p-4">
+      <form method="post" action="{% url 'predict:predict' %}">
+        {% csrf_token %}
+
+        {# ── 数値入力 ── #}
+        <div class="row g-3 mb-4">
+
+          <div class="col-md-6 col-lg-4">
+            <label class="label-70s">排気量 — DISPLACEMENT</label>
+            <div class="d-flex">
+              <input type="number" step="0.1" min="0"
+                     name="displacement" class="input-70s"
+                     placeholder="307.0" required>
+              <span class="unit-badge">CU.IN</span>
+            </div>
+          </div>
+
+          <div class="col-md-6 col-lg-4">
+            <label class="label-70s">馬力 — HORSEPOWER</label>
+            <div class="d-flex">
+              <input type="number" step="0.1" min="0"
+                     name="horsepower" class="input-70s"
+                     placeholder="130.0" required>
+              <span class="unit-badge">HP</span>
+            </div>
+          </div>
+
+          <div class="col-md-6 col-lg-4">
+            <label class="label-70s">車体重量 — WEIGHT</label>
+            <div class="d-flex">
+              <input type="number" step="1" min="0"
+                     name="weight" class="input-70s"
+                     placeholder="3504" required>
+              <span class="unit-badge">LBS</span>
+            </div>
+          </div>
+
+          <div class="col-md-6 col-lg-4">
+            <label class="label-70s">加速性能 — ACCELERATION</label>
+            <div class="d-flex">
+              <input type="number" step="0.1" min="0"
+                     name="acceleration" class="input-70s"
+                     placeholder="12.0" required>
+              <span class="unit-badge">SEC</span>
+            </div>
+          </div>
+
+          <div class="col-md-6 col-lg-4">
+            <label class="label-70s">発売年 — MODEL YEAR</label>
+            <div class="d-flex">
+              <span class="unit-badge" style="border-left:1px solid var(--brown-light);border-right:none;">19</span>
+              <input type="number" step="1" min="70" max="82"
+                     name="model_year" class="input-70s"
+                     placeholder="70" required
+                     style="border-left:none;">
+            </div>
+          </div>
+
+        </div>
+
+        {# ── デコレーティブライン ── #}
+        <div class="deco-line mb-3">
+          <span style="font-family:'Oswald',sans-serif;font-size:0.65rem;letter-spacing:0.2em;color:var(--cream-muted);">
+            ENGINE CONFIG
+          </span>
+        </div>
+
+        {# ── シリンダー数 ── #}
+        <div class="mb-3">
+          <label class="label-70s mb-2">シリンダー数 — CYLINDERS</label>
+          <div class="d-flex flex-wrap gap-2" id="cyl-group">
+            {% for val, label in cylinders_choices %}
+              <label class="toggle-70s {% if val == 4 %}selected{% endif %}" id="cyl-{{ val }}">
+                <input type="radio" name="cylinders" value="{{ val }}"
+                       {% if val == 4 %}checked{% endif %}>
+                {{ label }}
+              </label>
+            {% endfor %}
+          </div>
+        </div>
+
+        {# ── 生産国 ── #}
+        <div class="mb-4">
+          <label class="label-70s mb-2">生産国 — COUNTRY OF ORIGIN</label>
+          <div class="d-flex flex-wrap gap-2" id="origin-group">
+            {% for val, label in origin_choices %}
+              <label class="toggle-70s {% if val == 1 %}selected{% endif %}" id="origin-{{ val }}">
+                <input type="radio" name="origin" value="{{ val }}"
+                       {% if val == 1 %}checked{% endif %}>
+                {{ label }}
+              </label>
+            {% endfor %}
+          </div>
+        </div>
+
+        {# ── デコレーティブライン ── #}
+        <div class="deco-line mb-3">
+          <span style="font-family:'Oswald',sans-serif;font-size:0.65rem;letter-spacing:0.2em;color:var(--cream-muted);">
+            EXECUTE
+          </span>
+        </div>
+
+        <button type="submit" class="btn-70s">
+          <i class="bi bi-cpu me-2"></i>RUN MPG PREDICTION
+        </button>
+
+      </form>
+    </div>
+  </div>
+
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  // ラジオトグルの選択状態を視覚的に反映
+  function setupToggles(groupId, inputName) {
+    const labels = document.querySelectorAll(`#${groupId} .toggle-70s`);
+    labels.forEach(label => {
+      label.addEventListener('click', () => {
+        labels.forEach(l => l.classList.remove('selected'));
+        label.classList.add('selected');
+      });
+    });
+  }
+  setupToggles('cyl-group',    'cylinders');
+  setupToggles('origin-group', 'origin');
+</script>
+{% endblock %}

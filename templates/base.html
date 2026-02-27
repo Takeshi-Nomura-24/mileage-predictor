@@ -1,0 +1,518 @@
+{% load static %}
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+
+  {# ── Google Fonts: Anton（レーシング）+ Courier Prime（タイプライター）── #}
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Anton&family=Courier+Prime:ital,wght@0,400;0,700;1,400&family=Oswald:wght@300;400;600&display=swap"
+        rel="stylesheet">
+
+  {# ── Bootstrap ── #}
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.0.2/dist/css/bootstrap.min.css"
+        rel="stylesheet"
+        integrity="sha384-EVSTQN3/azprG1Anm3QDgpJLIm9Nao0Yz1ztcQTwFspd3yD65VohhpuuCOmLASjC"
+        crossorigin="anonymous">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css"
+        rel="stylesheet">
+
+  <title>{% block title %}AUTO MILEAGE PREDICTOR{% endblock %}</title>
+
+  <style>
+    /* ══ CSS変数 ══════════════════════════════════════════════ */
+    :root {
+      --brown-deep   : #0f0800;
+      --brown-dark   : #1c1005;
+      --brown-mid    : #2e1f08;
+      --brown-panel  : #3d2a0e;
+      --brown-light  : #5c3d14;
+      --orange       : #c8621a;
+      --orange-bright: #e8752a;
+      --orange-glow  : rgba(200, 98, 26, 0.2);
+      --orange-border: rgba(200, 98, 26, 0.4);
+      --gold         : #c8961a;
+      --gold-light   : #e8b83a;
+      --cream        : #f2e4c4;
+      --cream-dim    : #c4a870;
+      --cream-muted  : #8a7050;
+      --rust         : #8b3a0f;
+      --text-primary : #f2e4c4;
+      --text-dim     : #7a5c30;
+    }
+
+    /* ══ ベース ══════════════════════════════════════════════ */
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background-color: var(--brown-deep);
+      color: var(--text-primary);
+      font-family: 'Courier Prime', 'Courier New', monospace;
+      font-size: 0.9rem;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      /* 横縞スキャンライン（70年代CRTディスプレイ風） */
+      background-image: repeating-linear-gradient(
+        0deg,
+        transparent,
+        transparent 2px,
+        rgba(0,0,0,0.08) 2px,
+        rgba(0,0,0,0.08) 4px
+      );
+    }
+
+    /* フィルムグレイン（SVGフィルター） */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 9999;
+      opacity: 0.04;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)'/%3E%3C/svg%3E");
+      background-repeat: repeat;
+      background-size: 200px;
+    }
+
+    /* ══ タイポグラフィ ══════════════════════════════════════ */
+    .font-anton   { font-family: 'Anton', sans-serif; letter-spacing: 0.04em; }
+    .font-oswald  { font-family: 'Oswald', sans-serif; }
+    .font-courier { font-family: 'Courier Prime', monospace; }
+
+    h1, h2, h3, .display-font {
+      font-family: 'Anton', sans-serif;
+      letter-spacing: 0.04em;
+    }
+
+    /* ══ ナビバー ════════════════════════════════════════════ */
+    .navbar-70s {
+      background: var(--brown-dark);
+      border-bottom: 3px solid var(--orange);
+      padding: 0;
+      position: relative;
+    }
+    .navbar-70s::after {
+      content: '';
+      position: absolute;
+      bottom: -6px; left: 0; right: 0;
+      height: 2px;
+      background: var(--gold);
+      opacity: 0.4;
+    }
+
+    .navbar-brand-70s {
+      font-family: 'Anton', sans-serif;
+      font-size: 1.4rem;
+      letter-spacing: 0.08em;
+      color: var(--gold-light) !important;
+      text-decoration: none;
+      padding: 0.8rem 1rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      transition: color 0.2s;
+    }
+    .navbar-brand-70s:hover { color: var(--orange-bright) !important; }
+
+    .nav-link-70s {
+      color: var(--cream-dim) !important;
+      font-family: 'Oswald', sans-serif;
+      font-size: 0.8rem;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      padding: 1rem 1.2rem !important;
+      display: block;
+      border-bottom: 3px solid transparent;
+      transition: color 0.2s, border-color 0.2s;
+      text-decoration: none;
+    }
+    .nav-link-70s:hover,
+    .nav-link-70s.active {
+      color: var(--orange-bright) !important;
+      border-bottom-color: var(--orange-bright);
+    }
+
+    /* ══ パネルカード（ダッシュボードパネル風） ══════════════ */
+    .panel-card {
+      background: var(--brown-mid);
+      border: 1px solid var(--brown-light);
+      border-radius: 0;
+      position: relative;
+      /* 上部にゴールドのアクセントライン */
+    }
+    .panel-card::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 3px;
+      background: linear-gradient(90deg, var(--orange), var(--gold), var(--orange));
+    }
+
+    .panel-header {
+      background: var(--brown-panel);
+      border-bottom: 1px solid var(--brown-light);
+      padding: 0.7rem 1.25rem;
+      font-family: 'Oswald', sans-serif;
+      font-size: 0.85rem;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--gold-light);
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    .panel-header::before {
+      content: '■';
+      color: var(--orange);
+      font-size: 0.6rem;
+    }
+
+    /* ══ フォーム ════════════════════════════════════════════ */
+    .label-70s {
+      font-family: 'Oswald', sans-serif;
+      font-size: 0.7rem;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--cream-dim);
+      display: block;
+      margin-bottom: 0.3rem;
+    }
+
+    .input-70s {
+      background: var(--brown-dark);
+      border: 1px solid var(--brown-light);
+      border-radius: 0;
+      color: var(--cream);
+      font-family: 'Courier Prime', monospace;
+      font-size: 1rem;
+      padding: 0.5rem 0.75rem;
+      width: 100%;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+    .input-70s:focus {
+      outline: none;
+      border-color: var(--orange);
+      box-shadow: 0 0 0 3px var(--orange-glow);
+      background: var(--brown-dark);
+      color: var(--cream);
+    }
+    .input-70s::placeholder { color: var(--text-dim); }
+
+    .unit-badge {
+      background: var(--brown-panel);
+      border: 1px solid var(--brown-light);
+      border-left: none;
+      color: var(--cream-dim);
+      font-family: 'Oswald', sans-serif;
+      font-size: 0.7rem;
+      letter-spacing: 0.1em;
+      padding: 0 0.7rem;
+      display: flex;
+      align-items: center;
+    }
+
+    /* ラジオトグル */
+    .toggle-70s {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.45rem 0.9rem;
+      border: 1px solid var(--brown-light);
+      cursor: pointer;
+      font-family: 'Oswald', sans-serif;
+      font-size: 0.78rem;
+      letter-spacing: 0.1em;
+      color: var(--cream-dim);
+      transition: all 0.15s;
+      user-select: none;
+    }
+    .toggle-70s:hover {
+      border-color: var(--orange);
+      color: var(--cream);
+    }
+    .toggle-70s.selected {
+      border-color: var(--orange);
+      background: var(--orange-glow);
+      color: var(--orange-bright);
+    }
+    .toggle-70s input { display: none; }
+
+    /* ══ ボタン ══════════════════════════════════════════════ */
+    .btn-70s {
+      background: var(--orange);
+      color: var(--cream);
+      border: none;
+      border-radius: 0;
+      font-family: 'Anton', sans-serif;
+      font-size: 1.3rem;
+      letter-spacing: 0.15em;
+      padding: 0.75rem 2rem;
+      width: 100%;
+      cursor: pointer;
+      position: relative;
+      overflow: hidden;
+      transition: background 0.2s, box-shadow 0.3s;
+    }
+    .btn-70s::before {
+      content: '';
+      position: absolute;
+      top: 0; left: -100%;
+      width: 100%; height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255,255,255,0.1), transparent);
+      transition: left 0.4s;
+    }
+    .btn-70s:hover {
+      background: var(--orange-bright);
+      box-shadow: 0 0 20px var(--orange-glow), 0 4px 0 var(--rust);
+    }
+    .btn-70s:hover::before { left: 100%; }
+    .btn-70s:active {
+      transform: translateY(2px);
+      box-shadow: none;
+    }
+
+    /* ══ アラート ════════════════════════════════════════════ */
+    .alert-70s {
+      border-radius: 0;
+      border: 1px solid;
+      border-left-width: 5px;
+      background: var(--brown-mid);
+      font-family: 'Courier Prime', monospace;
+      font-size: 0.9rem;
+      padding: 0.8rem 1rem;
+    }
+    .alert-70s.info    {
+      border-color: var(--gold);
+      color: var(--gold-light);
+    }
+    .alert-70s.success {
+      border-color: #7a9a2a;
+      color: #a8c84a;
+    }
+    .alert-70s.danger  {
+      border-color: var(--rust);
+      color: #e05030;
+    }
+
+    /* ══ テーブル ════════════════════════════════════════════ */
+    .table-70s {
+      color: var(--text-primary);
+      font-size: 0.82rem;
+      font-family: 'Courier Prime', monospace;
+      border-collapse: collapse;
+      width: 100%;
+    }
+    .table-70s thead th {
+      background: var(--brown-panel);
+      color: var(--gold-light);
+      font-family: 'Oswald', sans-serif;
+      font-size: 0.75rem;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      border-bottom: 2px solid var(--orange);
+      border-top: 1px solid var(--brown-light);
+      padding: 0.65rem 0.75rem;
+    }
+    .table-70s tbody tr {
+      border-bottom: 1px solid var(--brown-panel);
+      transition: background 0.15s;
+    }
+    .table-70s tbody tr:hover {
+      background: rgba(200, 98, 26, 0.07);
+    }
+    .table-70s tbody tr:nth-child(even) {
+      background: rgba(0,0,0,0.15);
+    }
+    .table-70s td, .table-70s th {
+      padding: 0.6rem 0.75rem;
+      vertical-align: middle;
+    }
+
+    /* ══ バッジ ══════════════════════════════════════════════ */
+    .badge-70s {
+      font-family: 'Oswald', sans-serif;
+      font-size: 0.72rem;
+      letter-spacing: 0.15em;
+      padding: 0.2rem 0.6rem;
+      border-radius: 0;
+    }
+    .badge-usa    { background: #0a1f3a; color: #4a90c8; border: 1px solid #4a90c8; }
+    .badge-europe { background: #0f2a0f; color: #6ab84a; border: 1px solid #6ab84a; }
+    .badge-japan  { background: #2a0f0f; color: #c85040; border: 1px solid #c85040; }
+
+    /* ══ デコレーティブライン ════════════════════════════════ */
+    .deco-line {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      margin: 0.5rem 0;
+    }
+    .deco-line::before,
+    .deco-line::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, var(--brown-light));
+    }
+    .deco-line::after {
+      background: linear-gradient(90deg, var(--brown-light), transparent);
+    }
+
+    /* ══ ヒーローバナー ══════════════════════════════════════ */
+    .hero-70s {
+      position: relative;
+      overflow: hidden;
+      min-height: 220px;
+      display: flex;
+      align-items: flex-end;
+      justify-content: flex-start;
+    }
+    .hero-70s img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center;
+      /* セピア＋暗め加工 */
+      filter: sepia(0.6) brightness(0.45) contrast(1.1) saturate(0.8);
+    }
+    /* 左から右へのグラデーションオーバーレイ */
+    .hero-70s::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background:
+        linear-gradient(to right, rgba(15,8,0,0.85) 0%, rgba(15,8,0,0.4) 60%, transparent 100%),
+        linear-gradient(to top, rgba(15,8,0,0.7) 0%, transparent 50%);
+    }
+    .hero-content-70s {
+      position: relative;
+      z-index: 2;
+      padding: 2rem 2.5rem;
+    }
+    .hero-eyebrow {
+      font-family: 'Oswald', sans-serif;
+      font-size: 0.7rem;
+      letter-spacing: 0.35em;
+      text-transform: uppercase;
+      color: var(--orange);
+      margin-bottom: 0.4rem;
+    }
+    .hero-title-70s {
+      font-family: 'Anton', sans-serif;
+      font-size: clamp(2.8rem, 7vw, 5rem);
+      letter-spacing: 0.04em;
+      line-height: 0.95;
+      color: var(--cream);
+      /* テキストに微妙なシャドウ */
+      text-shadow: 2px 2px 0 var(--rust), 0 0 30px rgba(200,98,26,0.4);
+      margin-bottom: 0.6rem;
+    }
+    .hero-sub-70s {
+      font-family: 'Courier Prime', monospace;
+      font-size: 0.78rem;
+      color: var(--cream-dim);
+      letter-spacing: 0.05em;
+    }
+    /* ヒーロー下部のオレンジライン */
+    .hero-70s .hero-stripe {
+      position: absolute;
+      bottom: 0; left: 0; right: 0;
+      height: 4px;
+      background: linear-gradient(90deg, var(--orange), var(--gold), var(--orange));
+      z-index: 3;
+    }
+
+    /* ══ フッター ════════════════════════════════════════════ */
+    footer {
+      background: var(--brown-dark);
+      border-top: 3px solid var(--orange);
+      color: var(--text-dim);
+      font-family: 'Oswald', sans-serif;
+      font-size: 0.7rem;
+      letter-spacing: 0.15em;
+      text-align: center;
+      padding: 1rem;
+      margin-top: auto;
+    }
+    footer span { color: var(--orange); }
+
+    /* ══ アニメーション ══════════════════════════════════════ */
+    @keyframes fadeInUp {
+      from { opacity: 0; transform: translateY(20px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    .fade-up {
+      opacity: 0;
+      animation: fadeInUp 0.6s ease forwards;
+    }
+    .fade-up:nth-child(1) { animation-delay: 0.05s; }
+    .fade-up:nth-child(2) { animation-delay: 0.15s; }
+    .fade-up:nth-child(3) { animation-delay: 0.25s; }
+
+    /* ══ スクロールバー ══════════════════════════════════════ */
+    ::-webkit-scrollbar { width: 6px; }
+    ::-webkit-scrollbar-track { background: var(--brown-deep); }
+    ::-webkit-scrollbar-thumb { background: var(--brown-light); }
+    ::-webkit-scrollbar-thumb:hover { background: var(--orange); }
+
+    /* ══ テーブルラッパー ════════════════════════════════════ */
+    .table-wrapper {
+      border: 1px solid var(--brown-light);
+      overflow: hidden;
+    }
+  </style>
+
+  {% block extra_css %}{% endblock %}
+</head>
+
+<body>
+
+  {# ══ ナビバー ══ #}
+  <nav class="navbar-70s">
+    <div class="container d-flex align-items-center justify-content-between flex-wrap">
+
+      <a class="navbar-brand-70s" href="{% url 'predict:home' %}">
+        <i class="bi bi-speedometer2"></i>
+        AUTO MILEAGE PREDICTOR
+      </a>
+
+      <div class="d-flex">
+        <a class="nav-link-70s {% if request.resolver_match.url_name == 'home' %}active{% endif %}"
+           href="{% url 'predict:home' %}">
+          <i class="bi bi-calculator me-1"></i>PREDICT
+        </a>
+        <a class="nav-link-70s {% if request.resolver_match.url_name == 'data_base' %}active{% endif %}"
+           href="{% url 'predict:data_base' %}">
+          <i class="bi bi-archive me-1"></i>DATABASE
+        </a>
+      </div>
+
+    </div>
+  </nav>
+
+  {# ══ メインコンテンツ ══ #}
+  <main class="flex-grow-1">
+    {% block main %}{% endblock %}
+  </main>
+
+  {# ══ フッター ══ #}
+  <footer>
+    <span>■</span>
+    AUTO MILEAGE PREDICTOR &nbsp;—&nbsp;
+    MODEL YEAR 1970–82 &nbsp;—&nbsp;
+    POWERED BY RANDOM FOREST REGRESSION
+    <span>■</span>
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.0.2/dist/js/bootstrap.bundle.min.js"
+          integrity="sha384-MrcW6ZMFYlzcLA8Nl+NtUVF0sA7MsXsP1UyJoMp4YLEuNSfAP+JcXn/tWtIaxVXM"
+          crossorigin="anonymous"></script>
+
+  {% block extra_js %}{% endblock %}
+</body>
+</html>
