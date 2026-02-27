@@ -1,0 +1,6 @@
+django
+gunicorn
+scikit-learn
+joblib
+numpy
+whitenoise
